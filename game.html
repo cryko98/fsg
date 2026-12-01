@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Goat Trip 3D — $FSG</title>
+<meta name="description" content="Walk the meadow, eat the shrooms, grow wings. A tiny 3D game about the Flying Shrooms Goat.">
+<meta name="theme-color" content="#14002b">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14002b;--pink:#ff2e88;--lime:#7dff3c;--sun:#ffd400;--cyan:#21e6ff;--cream:#fff6e0;
+  --display:"Shrikhand","Cooper Black",Georgia,serif;--body:"Space Grotesk",system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0018;color:var(--cream);font-family:var(--body);
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;cursor:pointer}
+
+.hud{position:fixed;z-index:5;pointer-events:none;font-weight:700}
+.hud-l{left:14px;top:14px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.hud-r{right:14px;top:14px;display:flex;gap:8px;align-items:flex-start;pointer-events:auto}
+.pill{background:rgba(11,0,24,.72);backdrop-filter:blur(8px);border:2px solid var(--lime);border-radius:999px;padding:6px 14px;
+  font-family:var(--display);font-weight:400;font-size:1.15rem;line-height:1.2;white-space:nowrap}
+.pill b{color:var(--sun);font-weight:400}
+.lvl{border-color:var(--pink);display:flex;flex-direction:column;gap:5px;border-radius:18px;padding:8px 14px 10px;min-width:190px}
+.lvl span{font-size:.95rem;color:var(--lime)}
+.bar{height:8px;border-radius:5px;background:rgba(255,255,255,.18);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--sun),var(--lime),var(--cyan));transition:width .3s}
+.small{font-family:var(--body);font-size:.8rem;font-weight:700;border-color:rgba(255,255,255,.35);padding:5px 11px}
+.ibtn{pointer-events:auto;background:rgba(11,0,24,.72);border:2px solid rgba(255,255,255,.4);border-radius:999px;height:38px;min-width:38px;padding:0 12px;
+  font-size:.85rem;font-weight:700;text-decoration:none;color:var(--cream);display:inline-flex;align-items:center;justify-content:center;backdrop-filter:blur(8px)}
+.ibtn:hover{border-color:var(--sun)}
+.hint{left:50%;bottom:14px;translate:-50% 0;background:rgba(11,0,24,.66);padding:7px 16px;border-radius:999px;font-size:.82rem;font-weight:500;
+  white-space:nowrap;max-width:96vw;overflow:hidden;text-overflow:ellipsis;backdrop-filter:blur(8px)}
+.hint kbd{font-family:inherit;font-weight:700;background:var(--cream);color:var(--ink);border-radius:5px;padding:0 6px;margin:0 2px}
+
+#toasts{position:fixed;left:50%;top:18%;translate:-50% 0;z-index:6;display:flex;flex-direction:column;gap:10px;align-items:center;pointer-events:none;width:min(92vw,720px)}
+.toast{font-family:var(--display);font-size:clamp(1.3rem,4vw,2.6rem);line-height:1.05;text-align:center;color:var(--sun);
+  -webkit-text-stroke:.03em var(--ink);paint-order:stroke fill;text-shadow:.05em .05em 0 var(--ink),.1em .1em 0 var(--pink);
+  animation:toast 3.6s ease-out forwards}
+.toast small{display:block;font-family:var(--body);font-weight:700;font-size:.42em;color:var(--cream);-webkit-text-stroke:0;text-shadow:0 2px 6px #000;margin-top:.5em}
+@keyframes toast{0%{opacity:0;transform:scale(.4) rotate(-6deg)}10%{opacity:1;transform:scale(1.08) rotate(2deg)}18%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
+#bubble{position:fixed;z-index:6;left:0;top:0;pointer-events:none;background:var(--cream);color:var(--ink);font-family:var(--display);font-size:1.25rem;
+  padding:8px 16px;border-radius:22px 22px 22px 4px;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--pink);white-space:nowrap;opacity:0;transition:opacity .2s}
+#flash{position:fixed;inset:0;z-index:7;pointer-events:none;background:#fff;opacity:0}
+#flash.go{animation:fl 1.4s ease-out}
+@keyframes fl{0%{opacity:0}8%{opacity:1}100%{opacity:0}}
+
+#start{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:18px;overflow:auto;touch-action:auto;
+  background:radial-gradient(120% 90% at 50% 10%,rgba(91,12,154,.86),rgba(11,0,24,.94))}
+#start[hidden]{display:none}
+.card{max-width:640px;text-align:center}
+.card h1{font-family:var(--display);font-weight:400;font-size:clamp(2.8rem,11vw,6rem);line-height:.9;margin:0 0 .25em;color:var(--sun);
+  -webkit-text-stroke:.02em var(--ink);paint-order:stroke fill;text-shadow:.04em .04em 0 var(--ink),.08em .08em 0 var(--pink),.12em .12em 0 var(--cyan)}
+.card p{margin:0 0 1.1em;font-size:1.05rem;line-height:1.5}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;text-align:left;background:rgba(11,0,24,.6);border:2px solid rgba(255,255,255,.2);
+  border-radius:18px;padding:16px 20px;margin:0 auto 24px;max-width:460px;font-size:.92rem}
+.keys kbd{font-family:inherit;font-weight:700;background:var(--cream);color:var(--ink);border-radius:6px;padding:1px 8px;white-space:nowrap;justify-self:start}
+.go{background:var(--lime);color:var(--ink);font-weight:700;font-size:1.25rem;border:3px solid var(--ink);border-radius:999px;padding:.7em 1.8em;
+  box-shadow:5px 5px 0 var(--pink),10px 10px 0 var(--cyan);transition:transform .15s}
+.go:hover{transform:translate(-3px,-3px) rotate(-2deg)}
+.back{display:inline-block;margin-top:22px;color:var(--cream);opacity:.8;font-size:.9rem}
+#err{color:var(--sun);font-weight:700}
+
+/* touch controls */
+#touch{display:none}
+.is-touch #touch{display:block}
+.is-touch .hint{display:none}
+#joy{position:fixed;left:22px;bottom:26px;width:132px;height:132px;border-radius:50%;z-index:8;background:rgba(11,0,24,.4);border:2px solid rgba(255,255,255,.45)}
+#joy i{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:var(--lime);border:3px solid var(--ink);box-shadow:0 0 16px var(--lime)}
+.tb{position:fixed;z-index:8;width:66px;height:66px;border-radius:50%;border:3px solid var(--ink);font-size:1.6rem;display:grid;place-items:center;
+  background:var(--sun);box-shadow:3px 3px 0 var(--pink);padding:0}
+.tb:active{transform:scale(.9)}
+#tJump{right:22px;bottom:34px;width:84px;height:84px;background:var(--lime)}
+#tBoost{right:116px;bottom:26px}
+#tBaa{right:30px;bottom:130px}
+#tRoll{right:112px;bottom:104px;background:var(--cyan)}
+@media (max-width:640px){.pill{font-size:1rem}.lvl{min-width:150px}.hud-r .small{display:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div class="hud hud-l">
+  <div class="pill">🍄 <b id="hCount">0</b></div>
+  <div class="pill lvl"><span id="hLevel">SOBER</span><div class="bar"><i id="hBar"></i></div></div>
+</div>
+<div class="hud hud-r">
+  <div class="pill small" id="hAlt" hidden>ALT 0 m</div>
+  <div class="pill small" id="hHorse" hidden>🐴 yeeted: 0</div>
+  <button class="ibtn" id="mute" type="button" aria-label="Toggle sound">🔊</button>
+  <a class="ibtn" href="index.html">← $FSG</a>
+</div>
+<div class="hud hint" id="hint"><kbd>W A S D</kbd> walk · <kbd>Space</kbd> jump · <kbd>Shift</kbd> zoomies · <kbd>E</kbd> baa · <kbd>Q</kbd> trick</div>
+
+<div id="toasts"></div>
+<div id="bubble"></div>
+<div id="flash"></div>
+
+<div id="touch">
+  <div id="joy"><i></i></div>
+  <button class="tb" id="tJump" type="button" aria-label="Jump or flap">⬆</button>
+  <button class="tb" id="tBoost" type="button" aria-label="Zoomies">💨</button>
+  <button class="tb" id="tBaa" type="button" aria-label="Baa">🗣</button>
+  <button class="tb" id="tRoll" type="button" aria-label="Trick">🌀</button>
+</div>
+
+<div id="start">
+  <div class="card">
+    <h1>Goat Trip 3D</h1>
+    <p>You are a perfectly normal goat in a perfectly normal meadow.<br>Find the shrooms. Eat the shrooms. See what happens.</p>
+    <div class="keys">
+      <kbd>W A S D</kbd><span>walk and steer (arrow keys work too)</span>
+      <kbd>Space</kbd><span>jump — later: hold to fly</span>
+      <kbd>Shift</kbd><span>zoomies (rainbow powered)</span>
+      <kbd>E</kbd><span>baa at things</span>
+      <kbd>Q</kbd><span>do a trick</span>
+      <kbd>M</kbd><span>mute</span>
+    </div>
+    <p id="err" hidden></p>
+    <button class="go" id="play" type="button">Start grazing</button><br>
+    <a class="back" href="index.html">← back to the $FSG site</a>
+  </div>
+</div>
+
+<script type="module" src="game/game.js"></script>
+</body>
+</html>

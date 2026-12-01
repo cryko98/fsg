@@ -368,3 +368,25 @@ a,button,.btn,.shroom,[role=button]{cursor:url("data:image/svg+xml,%3Csvg%20xmln
 .g-pipe::before{z-index:1}
 .g-pipe::after{content:"";position:absolute;left:24%;right:24%;top:calc(var(--w,60px) * .5);bottom:0;
   background:linear-gradient(90deg,#cdb27c,#fff6e0 30%,#fff6e0 70%,#cdb27c);border-inline:3px solid var(--ink)}
+
+/* link to the 3D game */
+.play3d{margin-top:64px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.play3d p{margin:0;font-family:var(--display);font-size:clamp(1.2rem,3vw,1.8rem);color:var(--cream);background:rgba(11,0,24,.6);padding:.3em 1em;border-radius:16px}
+
+/* ---------- hero: 3D game card ---------- */
+.gamecard{position:relative;z-index:5;margin-top:34px;display:flex;align-items:center;gap:20px;text-align:left;text-decoration:none;max-width:min(92vw,600px);
+  padding:12px 22px 12px 12px;background:rgba(11,0,24,.78);backdrop-filter:blur(10px);border:2.5px solid var(--cyan);
+  border-radius:30px 12px 34px 14px / 14px 34px 12px 30px;box-shadow:7px 7px 0 var(--pink),14px 14px 0 var(--sun);rotate:-1.5deg;transition:rotate .2s,translate .2s}
+.gamecard:hover{rotate:0deg;translate:-3px -4px}
+.gc-img{position:relative;flex:0 0 46%;border-radius:20px 8px 22px 10px;overflow:hidden;border:2.5px solid var(--ink);display:block}
+.gc-img img{width:100%;aspect-ratio:16/9;object-fit:cover;transition:scale .4s}
+.gamecard:hover .gc-img img{scale:1.08}
+.gc-img i{position:absolute;left:50%;top:50%;translate:-50% -50%;width:46px;height:46px;border-radius:50%;background:var(--lime);color:var(--ink);font-style:normal;
+  display:grid;place-items:center;padding-left:4px;border:2.5px solid var(--ink);box-shadow:0 0 0 0 var(--lime);animation:pulse 1.6s ease-out infinite}
+@keyframes pulse{to{box-shadow:0 0 0 18px rgba(125,255,60,0)}}
+.gc-txt{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}
+.gc-txt em{font-style:normal;font-size:.68rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--ink);background:var(--sun);padding:.15em .7em;border-radius:99px}
+.gc-txt strong{font-family:var(--display);font-weight:400;font-size:clamp(1.4rem,3.4vw,2rem);line-height:1;color:var(--cyan)}
+.gc-txt > span{font-size:.9rem;line-height:1.3}
+.gc-txt .btn{margin-top:6px}
+@media (max-width:520px){.gamecard{flex-direction:column;align-items:stretch;padding:12px 12px 18px;gap:12px;max-width:min(86vw,340px)}.gc-img{flex:none}.gc-txt{align-items:center;text-align:center}}

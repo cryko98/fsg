@@ -7,7 +7,6 @@ const CONFIG = {
     buy: '#ritual',                 // e.g. https://pump.fun/coin/<CA> or https://jup.ag/swap/SOL-<CA>
     chart: '#',                     // e.g. https://dexscreener.com/solana/<CA>
     x: '#',                         // e.g. https://x.com/<handle>
-    tg: '#',                        // e.g. https://t.me/<group>
   },
   fireGoat: '2027-02-06T00:00:00+08:00', // Chinese New Year 2027 — Year of the Fire Goat
 };
@@ -54,8 +53,8 @@ $$('[data-split]').forEach(w => {
 
 /* ---------- marquee ---------- */
 const bandText = [
-  ['$FSG', 'GOATS EAT SHROOMS', 'TRIP BALLS', 'GROW WINGS', 'NEVER COME DOWN'],
-  ['YEAR OF THE FIRE GOAT', '火羊 2027', 'FLYING SHROOMS GOAT', 'GRAVITY IS A CONSENSUS'],
+  ['$FSG', 'GOATS EAT SHROOMS', 'TRIP BALLS', 'GRAVITY IS OPTIONAL', 'NEVER TOUCH GRASS'],
+  ['YEAR OF THE FIRE GOAT', '火羊 2027', 'THE HORSE HAD ITS RUN', 'ABSOLUTELY ZOOTED', 'TIME FOR THE GOAT TO FLY'],
 ];
 $$('.band .run').forEach((run, i) => {
   const one = bandText[i].map(t => `<span>${t}<img src="assets/goat-sm.webp" alt=""></span>`).join('');
@@ -96,6 +95,10 @@ function setDose(d) {
   document.documentElement.style.setProperty('--dose', dose);
   $('#doseLabel').textContent = LABELS[dose];
   pips.forEach((p, i) => p.classList.toggle('on', i < dose));
+  const hint = $('#patchHint');
+  if (hint) hint.innerHTML = dose === 0 ? '<i>👇</i> Click the shrooms to feed the goat <i>👇</i>'
+    : dose < 5 ? '<i>🍄</i> ' + dose + ' / 5 eaten — keep clicking <i>🍄</i>'
+    : '<i>🔥</i> He is gone. You did this. <i>🔥</i>';
 }
 function eat() {
   if (dose >= 5) { spawnGoat(8); flash(); return; }
@@ -130,6 +133,52 @@ const io = new IntersectionObserver(es => es.forEach(e => {
 }), { rootMargin: '-35% 0px -35% 0px' });
 const ioIn = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('in')), { threshold: .15 });
 $$('.chapter').forEach(c => { io.observe(c); ioIn.observe(c); });
+
+/* ---------- goat oracle ---------- */
+const PROPHECIES = [
+  'The grass is not greener on the other side. The grass is purple. Always was.',
+  'Sell? I do not have hands.',
+  'Wings are just legs that believed in themselves.',
+  'I have four stomachs and every single one of them is tripping.',
+  'The shepherd is looking for me. The shepherd is also a cloud now.',
+  'I saw the top once. I flew past it.',
+  'The fence was a suggestion.',
+  'My tongue has been out since Tuesday. It knows things now.',
+  'I licked the sun. Tastes like 1967.',
+  'Somebody tell the wolf I am a bird now.',
+  'You are not holding a bag. The bag is holding you. Gently.',
+  'I do not chase pumps. I chase a butterfly that owes me money.',
+  'I asked the mountain for directions. It said up. Good mountain.',
+  'Time is a flat pasture and I ate it.',
+  'Every candle is green if you squint hard enough.',
+  'The syringe is decorative.',
+  'I forgot which way is down, so the chart only has one option.',
+  'Baaaa. Translation: baaaa.',
+  'In 2027 the calendar turns into me. I have seen the paperwork.',
+  'I am not lost. The ground is.',
+];
+const METAS = ['Confidence: 420%', 'Source: a cloud told him', 'Peer reviewed by three other goats', 'Accuracy: yes',
+  'Verified by the moon', 'Pupils: enormous', 'He has not blinked since', 'Said while upside down'];
+const oText = $('#oracleText'), oNo = $('#oracleNo'), oMeta = $('#oracleMeta'), oGoat = $('#oracleGoat'), oShare = $('#oracleShare');
+let deck = [], typing = 0;
+function setShare(line) {
+  oShare.href = 'https://x.com/intent/post?text=' + encodeURIComponent('The goat has spoken: "' + line + '" $FSG');
+}
+function ask() {
+  if (!deck.length) deck = PROPHECIES.map((_, i) => i).sort(() => Math.random() - .5);
+  const line = PROPHECIES[deck.pop()];
+  oNo.textContent = 'Prophecy №' + String(Math.floor(Math.random() * 900) + 100);
+  oMeta.textContent = METAS[Math.floor(Math.random() * METAS.length)];
+  setShare(line);
+  oGoat.classList.remove('talk'); void oGoat.offsetWidth; oGoat.classList.add('talk');
+  clearInterval(typing);
+  if (reduced) { oText.textContent = line; return; }
+  let n = 0; oText.textContent = '';
+  typing = setInterval(() => { oText.textContent = line.slice(0, ++n); if (n >= line.length) clearInterval(typing); }, 22);
+}
+setShare('Wings are just legs that believed in themselves.');
+$('#oracleBtn').addEventListener('click', ask);
+oGoat.addEventListener('click', ask);
 
 /* ---------- countdown ---------- */
 const target = new Date(CONFIG.fireGoat).getTime();

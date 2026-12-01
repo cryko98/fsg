@@ -1,0 +1,253 @@
+/* =========================================================
+   $FSG — edit these when the token is live
+   ========================================================= */
+const CONFIG = {
+  ca: 'COMING SOON',                // contract address
+  links: {
+    buy: '#ritual',                 // e.g. https://pump.fun/coin/<CA> or https://jup.ag/swap/SOL-<CA>
+    chart: '#',                     // e.g. https://dexscreener.com/solana/<CA>
+    x: '#',                         // e.g. https://x.com/<handle>
+    tg: '#',                        // e.g. https://t.me/<group>
+  },
+  fireGoat: '2027-02-06T00:00:00+08:00', // Chinese New Year 2027 — Year of the Fire Goat
+};
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- links + contract address ---------- */
+$$('[data-link]').forEach(a => {
+  const url = CONFIG.links[a.dataset.link];
+  if (!url) return;
+  a.href = url;
+  if (/^https?:/.test(url)) { a.target = '_blank'; a.rel = 'noopener'; }
+});
+const caText = $('#caText'), caHint = $('#caHint');
+caText.textContent = CONFIG.ca;
+function copyCA(btn) {
+  const done = msg => {
+    const el = btn === $('#ca') ? caHint : btn, old = el.textContent;
+    el.textContent = msg; setTimeout(() => (el.textContent = old), 1400);
+  };
+  if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(CONFIG.ca)) return done('soon™');
+  navigator.clipboard.writeText(CONFIG.ca).then(() => done('copied!'), () => done('copy failed'));
+}
+$('#ca').addEventListener('click', e => copyCA(e.currentTarget));
+$$('[data-copy]').forEach(b => b.addEventListener('click', () => copyCA(b)));
+
+/* ---------- wavy title letters ---------- */
+const PAL = ['#ff2e88', '#ffd400', '#7dff3c', '#21e6ff', '#ff5a1f', '#b44bff'];
+let li = 0;
+$$('[data-split]').forEach(w => {
+  const txt = w.textContent; w.textContent = '';
+  [...txt].forEach(ch => {
+    const s = document.createElement('span');
+    s.className = 'l'; s.textContent = ch; s.setAttribute('aria-hidden', 'true');
+    s.style.setProperty('--i', li);
+    s.style.setProperty('--c', PAL[li % PAL.length]);
+    s.style.setProperty('--s1', PAL[(li + 2) % PAL.length]);
+    s.style.setProperty('--s2', PAL[(li + 3) % PAL.length]);
+    w.appendChild(s); li++;
+  });
+});
+
+/* ---------- marquee ---------- */
+const bandText = [
+  ['$FSG', 'GOATS EAT SHROOMS', 'TRIP BALLS', 'GROW WINGS', 'NEVER COME DOWN'],
+  ['YEAR OF THE FIRE GOAT', '火羊 2027', 'FLYING SHROOMS GOAT', 'GRAVITY IS A CONSENSUS'],
+];
+$$('.band .run').forEach((run, i) => {
+  const one = bandText[i].map(t => `<span>${t}<img src="assets/goat-sm.webp" alt=""></span>`).join('');
+  run.innerHTML = one.repeat(6);
+});
+
+/* ---------- pointer + scroll state ---------- */
+const mouse = { x: .5, y: .5, tx: .5, ty: .5 };
+addEventListener('pointermove', e => { mouse.tx = e.clientX / innerWidth; mouse.ty = e.clientY / innerHeight; }, { passive: true });
+let scrollN = 0;
+addEventListener('scroll', () => { scrollN = scrollY / innerHeight; }, { passive: true });
+
+/* ---------- dose ---------- */
+const LABELS = ['SOBER', 'NIBBLE', 'COME-UP', 'TRIPPING BALLS', 'LIFT-OFF', 'FIRE GOAT'];
+let dose = 0, doseSmooth = 0;
+const sky = $('#sky'), pips = $$('.pips i');
+function spawnGoat(n = 1) {
+  if (reduced) return;
+  for (let k = 0; k < n; k++) {
+    const g = document.createElement('img');
+    g.src = 'assets/goat-sm.webp'; g.alt = ''; g.className = 'flyer' + (Math.random() < .4 ? ' rtl' : '');
+    const w = 110 + Math.random() * 240;
+    g.style.setProperty('--w', w + 'px');
+    g.style.setProperty('--y0', Math.random() * 85 + 'vh');
+    g.style.setProperty('--y1', Math.random() * 85 + 'vh');
+    g.style.setProperty('--dur', 3.5 + Math.random() * 5 + 's');
+    g.style.setProperty('--hue', Math.random() * 360 + 'deg');
+    g.style.setProperty('--glow', Math.floor(Math.random() * 360));
+    g.style.setProperty('--rot', (Math.random() * 30 - 15) + 'deg');
+    g.style.animationDelay = k * 0.18 + 's';
+    g.addEventListener('animationend', () => g.remove());
+    sky.appendChild(g);
+  }
+}
+function setDose(d) {
+  dose = Math.max(0, Math.min(5, d));
+  document.body.dataset.dose = dose;
+  document.documentElement.style.setProperty('--dose', dose);
+  $('#doseLabel').textContent = LABELS[dose];
+  pips.forEach((p, i) => p.classList.toggle('on', i < dose));
+}
+function eat() {
+  if (dose >= 5) { spawnGoat(8); flash(); return; }
+  setDose(dose + 1);
+  spawnGoat(dose + 1);
+  if (dose === 5) flash();
+}
+function flash() {
+  if (reduced) return;
+  const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+}
+$('#doseBtn').addEventListener('click', eat);
+$('#soberBtn').addEventListener('click', () => {
+  setDose(0);
+  $$('.shroom.eaten').forEach(s => s.classList.remove('eaten'));
+});
+$$('.patch .shroom').forEach(s => s.addEventListener('click', () => {
+  if (s.classList.contains('eaten')) return;
+  s.classList.add('eaten'); eat();
+}));
+// a lone goat drifts by every now and then
+setInterval(() => { if (!document.hidden && Math.random() < .5 + dose * .1) spawnGoat(1 + (dose > 2)); }, 7000);
+
+/* ---------- lore: chapter reveal + hypno disc ---------- */
+const hypno = $('#hypno'), clock = $('#clock');
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) {
+    e.target.classList.add('in');
+    hypno.dataset.ch = e.target.dataset.ch;
+    clock.textContent = e.target.dataset.clock;
+  }
+}), { rootMargin: '-35% 0px -35% 0px' });
+const ioIn = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('in')), { threshold: .15 });
+$$('.chapter').forEach(c => { io.observe(c); ioIn.observe(c); });
+
+/* ---------- countdown ---------- */
+const target = new Date(CONFIG.fireGoat).getTime();
+const units = { d: $('[data-u=d]'), h: $('[data-u=h]'), m: $('[data-u=m]'), s: $('[data-u=s]') };
+function tick() {
+  let t = Math.floor((target - Date.now()) / 1000);
+  if (t <= 0) {
+    $('#count').style.display = 'none';
+    $('#countNote').textContent = 'The Fire Goat is here. It is his year now.';
+    return;
+  }
+  const p = n => String(n).padStart(2, '0');
+  units.d.textContent = p(Math.floor(t / 86400)); t %= 86400;
+  units.h.textContent = p(Math.floor(t / 3600)); t %= 3600;
+  units.m.textContent = p(Math.floor(t / 60));
+  units.s.textContent = p(t % 60);
+  setTimeout(tick, 1000);
+}
+tick();
+
+/* ---------- hero goat: float + chromatic echoes ---------- */
+const hg = $('#heroGoat');
+const mainGoat = $('.main', hg), echoes = $$('.echo', hg);
+echoes.forEach((e, i) => {
+  e.style.filter = `sepia(1) saturate(7) hue-rotate(${[280, 40, 130, 200][i]}deg)`;
+});
+function goatPose(t, amp) {
+  const x = Math.sin(t * .7) * 26 * amp + (mouse.x - .5) * -50;
+  const y = Math.sin(t * 1.1 + 1) * 18 * amp + (mouse.y - .5) * -30;
+  const r = Math.sin(t * .5) * 4 * amp;
+  const s = 1 + Math.sin(t * .9) * .025 * amp;
+  return `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${r.toFixed(2)}deg) scale(${s.toFixed(3)})`;
+}
+
+/* ---------- WebGL trip ---------- */
+const cv = $('#trip');
+const gl = cv.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
+let U = null;
+if (gl) {
+  const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  const fs = `
+precision highp float;
+uniform vec2 uR; uniform float uT, uD, uS; uniform vec2 uM;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return v;}
+vec3 pal(float t){return .5+.5*cos(6.2832*(t+vec3(.0,.33,.67)));}
+void main(){
+  vec2 uv=(gl_FragCoord.xy-.5*uR)/min(uR.x,uR.y);
+  uv+=(uM-.5)*vec2(-.12,.12);
+  float t=uT*(.07+.025*uD);
+  float r=length(uv), a=atan(uv.y,uv.x);
+  // kaleidoscope fold, stronger with dose
+  float seg=6.2832/8.;
+  float ka=abs(mod(a+t*.6,seg)-seg*.5);
+  vec2 k=vec2(cos(ka),sin(ka))*r;
+  float km=clamp(.25+.15*uD,0.,1.);
+  vec2 p=mix(uv,k,km)*(1.7+.25*sin(t*2.))+vec2(0.,-uS*.35);
+  // domain warp
+  vec2 q=vec2(fbm(p+t),fbm(p+vec2(5.2,1.3)-t));
+  vec2 w=vec2(fbm(p+3.5*q+vec2(1.7,9.2)+t*1.3),fbm(p+3.5*q+vec2(8.3,2.8)-t*1.1));
+  float f=fbm(p+3.5*w);
+  vec3 col=pal(f*1.6+r*.35-t*1.5+uS*.12);
+  col=mix(col,pal(w.x*1.3+t+.45),.55*w.y);
+  // liquid contour bands
+  float bands=.5+.5*sin(f*(26.+8.*uD)-uT*(.9+.3*uD)+r*5.);
+  col*=.45+.55*smoothstep(.15,.85,bands);
+  // breathing tunnel rings
+  col+=.10*uD*pal(r*2.-uT*.25)*smoothstep(.9,1.,sin(r*22.-uT*2.));
+  col=pow(col,vec3(1.25));
+  // keep it dark enough to read on; open up with dose
+  float lum=.42+.085*uD;
+  col=mix(vec3(.055,.0,.13),col,lum);
+  col*=1.-.35*smoothstep(.5,1.3,r);
+  gl_FragColor=vec4(col,1.);
+}`;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); return s; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr);
+  if (gl.getProgramParameter(pr, gl.LINK_STATUS)) {
+    gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    U = { R: gl.getUniformLocation(pr, 'uR'), T: gl.getUniformLocation(pr, 'uT'), D: gl.getUniformLocation(pr, 'uD'),
+          S: gl.getUniformLocation(pr, 'uS'), M: gl.getUniformLocation(pr, 'uM') };
+  }
+}
+function resize() {
+  const scale = innerWidth < 800 ? .5 : .42; // shader is soft — low res is plenty
+  cv.width = Math.max(2, Math.round(innerWidth * scale));
+  cv.height = Math.max(2, Math.round(innerHeight * scale));
+  if (gl) gl.viewport(0, 0, cv.width, cv.height);
+}
+addEventListener('resize', resize); resize();
+
+/* ---------- main loop ---------- */
+const t0 = performance.now();
+function frame(now) {
+  const t = (now - t0) / 1000;
+  mouse.x += (mouse.tx - mouse.x) * .06; mouse.y += (mouse.ty - mouse.y) * .06;
+  doseSmooth += (dose - doseSmooth) * .04;
+
+  if (U) {
+    gl.uniform2f(U.R, cv.width, cv.height); gl.uniform1f(U.T, t + 20); gl.uniform1f(U.D, doseSmooth);
+    gl.uniform1f(U.S, scrollN); gl.uniform2f(U.M, mouse.x, mouse.y);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  if (scrollN < 1.2) {
+    const amp = 1 + doseSmooth * .35, lag = .16 + doseSmooth * .05;
+    mainGoat.style.transform = goatPose(t, amp);
+    echoes.forEach((e, i) => {
+      e.style.transform = goatPose(t - (i + 1) * lag, amp * (1 + (i + 1) * .25));
+      e.style.opacity = (.2 + doseSmooth * .1) * (1 - i * .15);
+    });
+  }
+  if (!reduced) requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);

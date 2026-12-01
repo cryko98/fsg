@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flying Shrooms Goat — $FSG</title>
+<meta name="description" content="Goats eat shrooms in the wild and trip balls. One of them grew wings. $FSG on Solana — flying into the Year of the Fire Goat.">
+<meta property="og:title" content="Flying Shrooms Goat — $FSG">
+<meta property="og:description" content="Goats eat shrooms in the wild and trip balls. One of them grew wings.">
+<meta property="og:image" content="assets/og.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14002b">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik+Wet+Paint&family=Shrikhand&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/goat.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-dose="0">
+
+<canvas id="trip" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<div id="sky" aria-hidden="true"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="shroom" viewBox="0 0 100 120">
+      <path d="M41 60C40 84 35 100 32 111q18 9 36 0C65 100 60 84 59 60Z" fill="#fff1d0"/>
+      <path d="M41 66q9 5 18 0l.6 9q-10 5-19.200 0Z" fill="#e9d2a4"/>
+      <path d="M4 61C3 22 29 4 50 4s47 18 46 57Q50 76 4 61Z" fill="var(--cap,#ff2e88)"/>
+      <path d="M4 61q46 15 92 0-2 6-8 8-38 10-76 0-6-2-8-8Z" fill="#000" opacity=".22"/>
+      <g fill="var(--dot,#fff)">
+        <ellipse cx="30" cy="30" rx="8" ry="6"/><ellipse cx="58" cy="20" rx="7" ry="5"/>
+        <ellipse cx="76" cy="40" rx="6" ry="5"/><ellipse cx="46" cy="46" rx="6" ry="4.500"/>
+        <ellipse cx="18" cy="50" rx="4.500" ry="3.500"/><ellipse cx="66" cy="55" rx="4" ry="3"/>
+      </g>
+    </symbol>
+    <filter id="melt" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence id="meltTurb" type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="2" seed="4" result="n"/>
+      <feDisplacementMap id="meltDisp" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
+
+<nav class="nav">
+  <a class="brand" href="#top"><img src="assets/logo.jpg" alt="" width="44" height="44"><span>$FSG</span></a>
+  <div class="navlinks">
+    <a href="#lore">Lore</a><a href="#shroomnomics">Shroomnomics</a><a href="#ritual">Ritual</a><a href="#firegoat">Fire Goat</a>
+  </div>
+  <a class="btn btn-sm" data-link="buy" href="#ritual">Buy $FSG</a>
+</nav>
+
+<header class="hero" id="top">
+  <div class="stage">
+    <h1 class="title" aria-label="Flying Shrooms Goat">
+      <span class="w w1" data-split>FLYING</span>
+      <span class="w w2" data-split>SHROOMS</span>
+      <span class="w w3" data-split>GOAT</span>
+    </h1>
+    <div class="goatwrap" id="heroGoat" aria-hidden="true">
+      <img class="echo" src="assets/goat.webp" alt="">
+      <img class="echo" src="assets/goat.webp" alt="">
+      <img class="echo" src="assets/goat.webp" alt="">
+      <img class="echo" src="assets/goat.webp" alt="">
+      <img class="main" src="assets/goat.webp" alt="" width="1201" height="613">
+    </div>
+  </div>
+
+  <p class="tag">Goats eat shrooms in the wild and trip balls.<br><b>This one never came down.</b></p>
+
+  <div class="cta">
+    <a class="btn" data-link="buy" href="#">Buy $FSG</a>
+    <a class="btn btn-ghost" data-link="chart" href="#">Chart</a>
+    <a class="btn btn-ghost" data-link="x" href="#">X / Twitter</a>
+    <a class="btn btn-ghost" data-link="tg" href="#">Telegram</a>
+  </div>
+  <button class="ca" id="ca" type="button" title="Copy contract address">
+    <span class="ca-l">CA</span><code id="caText">…</code><span class="ca-c" id="caHint">copy</span>
+  </button>
+
+  <div class="patch" aria-label="Mushroom patch — click to eat">
+    <button class="shroom s1" style="--cap:#ff2e88" aria-label="Eat shroom"><svg><use href="#shroom"/></svg></button>
+    <button class="shroom s2" style="--cap:#ffd400;--dot:#ff2e88" aria-label="Eat shroom"><svg><use href="#shroom"/></svg></button>
+    <button class="shroom s3" style="--cap:#7dff3c;--dot:#14002b" aria-label="Eat shroom"><svg><use href="#shroom"/></svg></button>
+    <button class="shroom s4" style="--cap:#ff5a1f" aria-label="Eat shroom"><svg><use href="#shroom"/></svg></button>
+    <button class="shroom s5" style="--cap:#21e6ff;--dot:#14002b" aria-label="Eat shroom"><svg><use href="#shroom"/></svg></button>
+    <button class="shroom s6" style="--cap:#b44bff" aria-label="Eat shroom"><svg><use href="#shroom"/></svg></button>
+    <button class="shroom s7" style="--cap:#ff2e88;--dot:#ffd400" aria-label="Eat shroom"><svg><use href="#shroom"/></svg></button>
+    <span class="patch-hint">↑ eat the shrooms ↑</span>
+  </div>
+</header>
+
+<div class="bands" aria-hidden="true">
+  <div class="band b1"><div class="run"></div></div>
+  <div class="band b2"><div class="run"></div></div>
+</div>
+
+<main>
+
+<section class="lore" id="lore">
+  <div class="lore-side">
+    <div class="hypno" id="hypno" data-ch="1">
+      <div class="disc"></div>
+      <img src="assets/goat-head.webp" alt="The goat, mid-trip" width="270" height="270">
+      <span class="clock" id="clock">T+00:00</span>
+    </div>
+  </div>
+  <div class="lore-main">
+    <p class="kicker">The lore</p>
+    <h2 class="h2">A true story,<br>probably</h2>
+
+    <article class="chapter" data-ch="1" data-clock="T+00:00">
+      <span class="num">I</span>
+      <h3>The Meadow</h3>
+      <p>High in the mountains, where the grass is steep and nobody is watching, goats have always known the secret. They find the little caps growing in the wet shade and they eat them. All of them.</p>
+      <p>Shepherds called it the dancing sickness. The goats called it Tuesday.</p>
+    </article>
+
+    <article class="chapter" data-ch="2" data-clock="T+00:40">
+      <span class="num">II</span>
+      <h3>The Come-Up</h3>
+      <p>One goat ate more than the rest. Not a nibble — the whole patch. The hillside started breathing. The grass turned to green fire. The clouds leaned down and said his name, slowly, like they had been practising.</p>
+      <p>His tongue fell out of his mouth and he decided to leave it there.</p>
+    </article>
+
+    <article class="chapter" data-ch="3" data-clock="T+02:00">
+      <span class="num">III</span>
+      <h3>Lift-Off</h3>
+      <p>Somewhere between the third cap and the fourth dimension, he grew wings. Big white ones. He didn't ask for them. He just stopped agreeing with the ground.</p>
+      <p>Gravity is a consensus. <em>He did not consent.</em></p>
+    </article>
+
+    <article class="chapter" data-ch="4" data-clock="T+∞">
+      <span class="num">IV</span>
+      <h3>The Prophecy</h3>
+      <p>The old calendar says the Fire Goat comes once every sixty years. The last time was 1967 — the Summer of Love. Nobody thinks that was a coincidence. Least of all the goat.</p>
+      <p>The next one is 2027. He isn't waiting for it. He is flying straight at it, eyes half shut, and <b>$FSG</b> is the only seat on his back.</p>
+    </article>
+  </div>
+</section>
+
+<section class="nomics" id="shroomnomics">
+  <p class="kicker">Shroomnomics</p>
+  <h2 class="h2">Simple enough to read<br>while peaking</h2>
+  <div class="caps">
+    <div class="cap" style="--cap:#ff2e88;--r:-4deg">
+      <div class="cap-top"><b id="tkSupply">1,000,000,000</b></div>
+      <div class="cap-stem"><span>Total supply</span><small>one billion spores</small></div>
+    </div>
+    <div class="cap" style="--cap:#ffd400;--r:3deg;--ink:#14002b">
+      <div class="cap-top"><b id="tkTax">0 / 0</b></div>
+      <div class="cap-stem"><span>Buy / sell tax</span><small>the goat takes nothing</small></div>
+    </div>
+    <div class="cap" style="--cap:#7dff3c;--r:-2deg;--ink:#14002b">
+      <div class="cap-top"><b>SOL</b></div>
+      <div class="cap-stem"><span>Chain</span><small>fast like a come-up</small></div>
+    </div>
+    <div class="cap" style="--cap:#21e6ff;--r:5deg;--ink:#14002b">
+      <div class="cap-top"><b>∞</b></div>
+      <div class="cap-stem"><span>Shrooms eaten</span><small>and counting</small></div>
+    </div>
+  </div>
+  <img class="drifter d1" src="assets/goat-sm.webp" alt="" loading="lazy">
+</section>
+
+<section class="ritual" id="ritual">
+  <p class="kicker">How to buy</p>
+  <h2 class="h2">The ritual</h2>
+  <ol class="steps">
+    <li><span class="drip">1</span><h3>Grow a wallet</h3><p>Install Phantom or Solflare. Write the seed phrase on paper, not on your forehead.</p></li>
+    <li><span class="drip">2</span><h3>Feed it SOL</h3><p>Buy SOL on any exchange and send it to your wallet. This is the grass.</p></li>
+    <li><span class="drip">3</span><h3>Eat the shroom</h3><p>Open Jupiter or Raydium, paste the $FSG contract address and swap SOL for $FSG.</p></li>
+    <li><span class="drip">4</span><h3>Leave the ground</h3><p>Hold on to the horns. Do not look down. There is no down.</p></li>
+  </ol>
+  <div class="cta center">
+    <a class="btn" data-link="buy" href="#">Buy $FSG</a>
+    <button class="btn btn-ghost" type="button" data-copy>Copy CA</button>
+  </div>
+</section>
+
+<section class="fire" id="firegoat">
+  <div class="fire-art">
+    <svg class="zodiac" viewBox="0 0 400 400" aria-hidden="true">
+      <defs><path id="zp" d="M200 200m-170 0a170 170 0 1 1 340 0a170 170 0 1 1-340 0"/></defs>
+      <circle cx="200" cy="200" r="194" class="zr"/><circle cx="200" cy="200" r="146" class="zr"/>
+      <text><textPath href="#zp" textLength="1060">鼠 · 牛 · 虎 · 兔 · 龍 · 蛇 · 馬 · 羊 · 猴 · 雞 · 狗 · 豬 ·</textPath></text>
+    </svg>
+    <div class="flames"></div>
+    <img class="firegoat" src="assets/goat.webp" alt="The Fire Goat" loading="lazy" width="1201" height="613">
+  </div>
+  <div class="fire-copy">
+    <p class="kicker">丁未 · 火羊年</p>
+    <h2 class="h2">Year of the<br>Fire Goat</h2>
+    <p>Every sixty years the wheel lands on fire and goat at the same time. It last happened in 1967. It happens again on <b>February 6, 2027</b>.</p>
+    <p>Some coins have a roadmap. This one has a calendar that is four thousand years old.</p>
+    <div class="count" id="count" aria-live="off">
+      <div><b data-u="d">00</b><span>days</span></div>
+      <div><b data-u="h">00</b><span>hours</span></div>
+      <div><b data-u="m">00</b><span>min</span></div>
+      <div><b data-u="s">00</b><span>sec</span></div>
+    </div>
+    <p class="count-note" id="countNote">until the Fire Goat takes the sky</p>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot-big" aria-hidden="true">$FSG</div>
+  <img class="foot-goat" src="assets/goat.webp" alt="" loading="lazy">
+  <div class="cta center">
+    <a class="btn btn-ghost" data-link="x" href="#">X / Twitter</a>
+    <a class="btn btn-ghost" data-link="tg" href="#">Telegram</a>
+    <a class="btn btn-ghost" data-link="chart" href="#">Chart</a>
+  </div>
+  <p class="fine">$FSG is a memecoin made for fun. It has no intrinsic value and no promise of financial return. Nothing here is financial advice — or medical advice. No goats were harmed; one of them just left.</p>
+</footer>
+
+<div class="hud" id="hud">
+  <button class="hud-btn" id="doseBtn" type="button" style="--cap:#ff2e88" aria-label="Eat a shroom"><svg><use href="#shroom"/></svg></button>
+  <div class="hud-info">
+    <span class="hud-label" id="doseLabel">SOBER</span>
+    <span class="pips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+  </div>
+  <button class="hud-x" id="soberBtn" type="button" title="Come down" aria-label="Come down">↓</button>
+</div>
+<div class="flash" id="flash" aria-hidden="true"><span>YOU ARE THE GOAT</span></div>
+
+<script src="main.js"></script>
+</body>
+</html>

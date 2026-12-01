@@ -6,7 +6,7 @@ const CONFIG = {
   links: {
     buy: '#',                       // e.g. https://pump.fun/coin/<CA> or https://jup.ag/swap/SOL-<CA>
     chart: '#',                     // e.g. https://dexscreener.com/solana/<CA>
-    x: '#',                         // e.g. https://x.com/<handle>
+    x: 'https://x.com/fshroomsgoat',
   },
   fireGoat: '2027-02-06T00:00:00+08:00', // Chinese New Year 2027 — Year of the Fire Goat
 };

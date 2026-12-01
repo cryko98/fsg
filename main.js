@@ -2,10 +2,10 @@
    $FSG — edit these when the token is live
    ========================================================= */
 const CONFIG = {
-  ca: 'COMING SOON',                // contract address
+  ca: 'EajySrRw5GCfRCRVPdPQDPXhfvsF3XeTegnQtBDMpump',
   links: {
-    buy: '#',                       // e.g. https://pump.fun/coin/<CA> or https://jup.ag/swap/SOL-<CA>
-    chart: '#',                     // e.g. https://dexscreener.com/solana/<CA>
+    buy: 'https://pump.fun/coin/EajySrRw5GCfRCRVPdPQDPXhfvsF3XeTegnQtBDMpump',
+    chart: 'https://dexscreener.com/solana/EajySrRw5GCfRCRVPdPQDPXhfvsF3XeTegnQtBDMpump',
     x: 'https://x.com/fshroomsgoat',
   },
   fireGoat: '2027-02-06T00:00:00+08:00', // Chinese New Year 2027 — Year of the Fire Goat

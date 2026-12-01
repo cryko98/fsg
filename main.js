@@ -180,100 +180,122 @@ setShare('Wings are just legs that believed in themselves.');
 $('#oracleBtn').addEventListener('click', ask);
 oGoat.addEventListener('click', ask);
 
-/* ---------- mini game: shroom rain ---------- */
+/* ---------- mini game: stay high (tap to flap, collect shrooms) ---------- */
 (() => {
   const arena = $('#arena'), goat = $('#gGoat'), over = $('#gOver'), msg = $('#gMsg');
-  const scoreEl = $('#gScore'), livesEl = $('#gLives'), bestEl = $('#gBest'), startBtn = $('#gStart');
+  const scoreEl = $('#gScore'), bestEl = $('#gBest'), startBtn = $('#gStart');
   const CAPS = ['#ff2e88', '#ffd400', '#7dff3c', '#21e6ff', '#b44bff', '#ff5a1f'];
+  const pick = () => CAPS[Math.floor(Math.random() * CAPS.length)];
   let best = 0;
-  try { best = +localStorage.getItem('fsg-best') || 0; } catch (e) {}
+  try { best = +localStorage.getItem('fsg-fly-best') || 0; } catch (e) {}
   bestEl.textContent = best;
-  let running = false, items = [], score = 0, lives = 3, gx = .5, tx = .5, last = 0, spawnT = 0, keyDir = 0;
 
-  const setX = clientX => { const r = arena.getBoundingClientRect(); tx = Math.max(0, Math.min(1, (clientX - r.left) / r.width)); };
-  arena.addEventListener('pointermove', e => setX(e.clientX));
-  arena.addEventListener('pointerdown', e => setX(e.clientX));
-  arena.addEventListener('keydown', e => {
-    if (e.key === 'ArrowLeft') { keyDir = -1; e.preventDefault(); }
-    if (e.key === 'ArrowRight') { keyDir = 1; e.preventDefault(); }
-  });
-  arena.addEventListener('keyup', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') keyDir = 0; });
+  let state = 'idle', W = 0, H = 0, y = 0, vy = 0, score = 0, last = 0, nextObs = 0, deadAt = 0;
+  let obs = [], shr = [];
 
-  function pop(x, y, text, bad) {
+  const spacing = () => Math.max(230, Math.min(340, W * .42));
+  function addShroom(x, yy) {
+    const el = document.createElement('span');
+    el.className = 'g-item'; el.style.setProperty('--s', '40px'); el.style.setProperty('--cap', pick());
+    el.innerHTML = '<svg viewBox="0 0 100 120"><use href="#shroom"/></svg>';
+    arena.appendChild(el);
+    shr.push({ el, x, y: yy, wob: Math.random() * 6 });
+  }
+  function addObs() {
+    const gap = Math.max(H * .36, H * .48 - score * 1.5);
+    const g0 = H * .1 + Math.random() * (H * .8 - gap - 16), g1 = g0 + gap;
+    const w = Math.max(50, Math.min(76, W * .1)), x = W + 30;
+    const top = document.createElement('div'), bot = document.createElement('div');
+    top.className = bot.className = 'g-pipe';
+    top.style.cssText = 'width:' + w + 'px;height:' + g0 + 'px;--cap:' + pick();
+    bot.style.cssText = 'width:' + w + 'px;height:' + (H - g1) + 'px;--cap:' + pick();
+    arena.append(top, bot);
+    obs.push({ top, bot, x, w, g0, g1 });
+    addShroom(x + w / 2 - 20, g0 + gap / 2 - 20 + (Math.random() - .5) * gap * .4);
+    if (Math.random() < .65) addShroom(x + w / 2 + spacing() / 2 - 20, H * .15 + Math.random() * H * .6);
+  }
+  function pop(x, yy, text, bad) {
     const p = document.createElement('span');
     p.className = 'g-pop' + (bad ? ' bad' : ''); p.textContent = text;
-    p.style.left = x + 'px'; p.style.top = y + 'px';
+    p.style.left = x + 'px'; p.style.top = yy + 'px';
     arena.appendChild(p); setTimeout(() => p.remove(), 700);
   }
-  function spawn(W) {
-    const horse = Math.random() < Math.min(.4, .16 + score * .006);
-    const el = document.createElement('span');
-    const s = horse ? 50 : 36 + Math.random() * 22;
-    el.className = 'g-item'; el.style.setProperty('--s', s + 'px');
-    if (horse) el.textContent = '🐴';
-    else {
-      el.style.setProperty('--cap', CAPS[Math.floor(Math.random() * CAPS.length)]);
-      el.innerHTML = '<svg viewBox="0 0 100 120"><use href="#shroom"/></svg>';
-    }
-    arena.appendChild(el);
-    items.push({ el, horse, s, x: Math.random() * (W - s), y: -s, vy: 150 + Math.random() * 90 + score * 4, wob: Math.random() * 6 });
+  function clear() { obs.forEach(o => { o.top.remove(); o.bot.remove(); }); shr.forEach(s => s.el.remove()); obs = []; shr = []; }
+  function placeGoat(now) {
+    const gw = goat.offsetWidth, gh = goat.offsetHeight;
+    const rot = Math.max(-22, Math.min(55, vy / 11));
+    goat.style.transform = 'translate3d(' + (W * .22 - gw / 2).toFixed(1) + 'px,' + (y - gh / 2).toFixed(1) + 'px,0) rotate(' + rot.toFixed(1) + 'deg) scaleX(-1)';
   }
-  function end() {
-    running = false;
-    items.forEach(i => i.el.remove()); items = [];
-    if (score > best) { best = score; bestEl.textContent = best; try { localStorage.setItem('fsg-best', best); } catch (e) {} }
-    const verdict = score < 5 ? 'Stone cold sober. Embarrassing.' : score < 15 ? 'A mild buzz. The grass looked at you funny.'
-      : score < 30 ? 'Tripping balls. The herd is worried.' : score < 50 ? 'Gravity has left the chat.' : 'You are the Fire Goat.';
-    msg.innerHTML = 'The horses got you.<br><b>' + score + '</b> shrooms eaten. ' + verdict;
-    startBtn.textContent = 'Eat again';
-    over.hidden = false;
+  function die(how) {
+    state = 'dead'; deadAt = performance.now();
+    arena.classList.remove('hit'); void arena.offsetWidth; arena.classList.add('hit');
+    if (score > best) { best = score; bestEl.textContent = best; try { localStorage.setItem('fsg-fly-best', best); } catch (e) {} }
+    const verdict = score < 3 ? 'Stone cold sober. Embarrassing.' : score < 10 ? 'A mild buzz. The grass looked at you funny.'
+      : score < 20 ? 'Tripping balls. The herd is worried.' : score < 35 ? 'Gravity has left the chat.' : 'You are the Fire Goat.';
+    msg.innerHTML = (how === 'grass' ? 'You touched grass.' : 'Bonk. That shroom was too big to eat.') + '<br><b>' + score + '</b> shrooms eaten. ' + verdict;
+    startBtn.textContent = 'Fly again';
+    setTimeout(() => { if (state === 'dead') over.hidden = false; }, 450);
   }
+  function flap() { vy = -H * .82; }
   function loop(now) {
-    if (!running) return;
-    const dt = Math.min(.05, (now - last) / 1000); last = now;
-    const W = arena.clientWidth, H = arena.clientHeight, gw = goat.offsetWidth, gh = goat.offsetHeight;
-    if (keyDir) tx = Math.max(0, Math.min(1, tx + keyDir * dt * 1.3));
-    gx += (tx - gx) * Math.min(1, dt * 14);
-    const gLeft = gx * (W - gw), gMid = gLeft + gw / 2;
-    goat.style.transform = 'translate3d(' + gLeft.toFixed(1) + 'px,' + (Math.sin(now / 160) * 5).toFixed(1) + 'px,0) rotate(' + ((tx - gx) * 60).toFixed(1) + 'deg)';
+    if (state !== 'play') return;
+    const dt = Math.min(.034, (now - last) / 1000); last = now;
+    W = arena.clientWidth; H = arena.clientHeight;
+    const gw = goat.offsetWidth, gh = goat.offsetHeight, gx = W * .22, hw = gw * .2, hh = gh * .28;
+    vy += H * 2.9 * dt; y += vy * dt;
+    if (y < hh) { y = hh; vy = 0; }
+    placeGoat(now);
 
-    spawnT -= dt;
-    if (spawnT <= 0) { spawn(W); spawnT = Math.max(.26, .85 - score * .012) * (.7 + Math.random() * .6); }
+    const v = (W < 520 ? 150 : 200) + Math.min(score * 3, 110);
+    nextObs -= v * dt;
+    if (nextObs <= 0) { addObs(); nextObs = spacing(); }
 
-    const catchY = H - gh * .8;
-    for (let k = items.length - 1; k >= 0; k--) {
-      const it = items[k];
-      it.y += it.vy * dt;
-      const ix = it.x + Math.sin(now / 300 + it.wob) * 14;
-      it.el.style.transform = 'translate3d(' + ix.toFixed(1) + 'px,' + it.y.toFixed(1) + 'px,0) rotate(' + (Math.sin(now / 250 + it.wob) * 18).toFixed(1) + 'deg)';
-      const cx = ix + it.s / 2, cy = it.y + it.s / 2;
-      if (cy > catchY && cy < H - 10 && Math.abs(cx - gMid) < gw * .3) {
-        if (it.horse) {
-          lives--; livesEl.textContent = '♥'.repeat(Math.max(0, lives)) + '♡'.repeat(3 - Math.max(0, lives));
-          pop(cx - 20, catchY - 20, 'NEIGH!', true);
-          arena.classList.remove('hit'); void arena.offsetWidth; arena.classList.add('hit');
-        } else {
-          score++; scoreEl.textContent = score;
-          pop(cx - 10, catchY - 20, '+1');
-          if (score % 10 === 0) spawnGoat(2);
-        }
-        it.el.remove(); items.splice(k, 1);
-        if (lives <= 0) return end();
-      } else if (it.y > H + 10) { it.el.remove(); items.splice(k, 1); }
+    let dead = y + hh > H - 14 ? 'grass' : '';
+    for (let k = obs.length - 1; k >= 0; k--) {
+      const o = obs[k]; o.x -= v * dt;
+      o.top.style.transform = 'translate3d(' + o.x.toFixed(1) + 'px,0,0) scaleY(-1)';
+      o.bot.style.transform = 'translate3d(' + o.x.toFixed(1) + 'px,' + o.g1.toFixed(1) + 'px,0)';
+      if (gx + hw > o.x && gx - hw < o.x + o.w && (y - hh < o.g0 || y + hh > o.g1)) dead = dead || 'bonk';
+      if (o.x < -o.w - 30) { o.top.remove(); o.bot.remove(); obs.splice(k, 1); }
     }
+    for (let k = shr.length - 1; k >= 0; k--) {
+      const s = shr[k]; s.x -= v * dt;
+      const sy = s.y + Math.sin(now / 280 + s.wob) * 7;
+      s.el.style.transform = 'translate3d(' + s.x.toFixed(1) + 'px,' + sy.toFixed(1) + 'px,0)';
+      if (Math.abs(s.x + 20 - gx) < gw * .3 + 14 && Math.abs(sy + 20 - y) < gh * .4 + 16) {
+        score++; scoreEl.textContent = score; pop(gx, y - 40, '+1');
+        if (score % 10 === 0) spawnGoat(2);
+        s.el.remove(); shr.splice(k, 1);
+      } else if (s.x < -60) { s.el.remove(); shr.splice(k, 1); }
+    }
+    if (dead) return die(dead);
     requestAnimationFrame(loop);
   }
   function start() {
-    score = 0; lives = 3; spawnT = .3; gx = tx = .5;
-    scoreEl.textContent = '0'; livesEl.textContent = '♥♥♥';
-    over.hidden = true; running = true; last = performance.now();
+    clear();
+    W = arena.clientWidth; H = arena.clientHeight;
+    score = 0; scoreEl.textContent = '0'; y = H * .42; nextObs = W * .35;
+    over.hidden = true; state = 'play'; last = performance.now();
+    flap();
     arena.focus({ preventScroll: true });
     requestAnimationFrame(loop);
   }
-  startBtn.addEventListener('click', start);
-  // park the goat in the middle before the first game
-  requestAnimationFrame(() => { goat.style.transform = 'translate3d(' + ((arena.clientWidth - goat.offsetWidth) / 2) + 'px,0,0)'; });
-  document.addEventListener('visibilitychange', () => { if (document.hidden && running) end(); });
+  const act = () => { if (state === 'play') flap(); else if (state === 'idle' || performance.now() - deadAt > 500) start(); };
+  startBtn.addEventListener('click', e => { e.stopPropagation(); start(); });
+  startBtn.addEventListener('pointerdown', e => e.stopPropagation());
+  arena.addEventListener('pointerdown', act);
+  arena.addEventListener('keydown', e => {
+    if (e.code === 'Space' || e.key === 'ArrowUp') { e.preventDefault(); if (!e.repeat) act(); }
+  });
+  // idle: goat hovers in place until take-off
+  function idle(now) {
+    if (state !== 'idle') return;
+    W = arena.clientWidth; H = arena.clientHeight; y = H * .42 + Math.sin(now / 320) * 12; vy = 0;
+    placeGoat(now);
+    if (!reduced) requestAnimationFrame(idle);
+  }
+  requestAnimationFrame(idle);
+  document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') die('grass'); });
 })();
 
 /* ---------- countdown ---------- */

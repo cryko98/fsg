@@ -48,9 +48,9 @@
 <nav class="nav">
   <a class="brand" href="#top"><img src="assets/logo.jpg" alt="" width="44" height="44"><span>$FSG</span></a>
   <div class="navlinks">
-    <a href="#lore">Lore</a><a href="#oracle">Oracle</a><a href="#ritual">Ritual</a><a href="#firegoat">Fire Goat</a>
+    <a href="#lore">Lore</a><a href="#oracle">Oracle</a><a href="#game">Game</a><a href="#firegoat">Fire Goat</a>
   </div>
-  <a class="btn btn-sm" data-link="buy" href="#ritual">Buy $FSG</a>
+  <a class="btn btn-sm" data-link="buy" href="#">Buy $FSG</a>
 </nav>
 
 <header class="hero" id="top">
@@ -162,18 +162,21 @@
   <img class="drifter d1" src="assets/goat-sm.webp" alt="" loading="lazy">
 </section>
 
-<section class="ritual" id="ritual">
-  <p class="kicker">How to buy</p>
-  <h2 class="h2">The ritual</h2>
-  <ol class="steps">
-    <li><span class="drip">1</span><h3>Grow a wallet</h3><p>Install Phantom or Solflare. Write the seed phrase on paper, not on your forehead.</p></li>
-    <li><span class="drip">2</span><h3>Feed it SOL</h3><p>Buy SOL on any exchange and send it to your wallet. This is the grass.</p></li>
-    <li><span class="drip">3</span><h3>Eat the shroom</h3><p>Open Jupiter or Raydium, paste the $FSG contract address and swap SOL for $FSG.</p></li>
-    <li><span class="drip">4</span><h3>Leave the ground</h3><p>Hold on to the horns. Do not look down. There is no down.</p></li>
-  </ol>
-  <div class="cta center">
-    <a class="btn" data-link="buy" href="#">Buy $FSG</a>
-    <button class="btn btn-ghost" type="button" data-copy>Copy CA</button>
+<section class="game" id="game">
+  <p class="kicker">Mini game</p>
+  <h2 class="h2">Shroom rain</h2>
+  <p class="game-sub">Catch the shrooms. Dodge the horses — their year is over.</p>
+  <div class="arena" id="arena" tabindex="0" aria-label="Shroom rain mini game. Move the goat with your mouse, finger or the arrow keys.">
+    <div class="g-hud">
+      <span>🍄 <b id="gScore">0</b></span>
+      <span id="gLives" aria-label="Lives">♥♥♥</span>
+      <span>Best <b id="gBest">0</b></span>
+    </div>
+    <img class="g-goat" id="gGoat" src="assets/goat-sm.webp" alt="" draggable="false">
+    <div class="g-over" id="gOver">
+      <p id="gMsg">Move the goat. Eat everything that falls.<br>Except horses.</p>
+      <button class="btn" type="button" id="gStart">Start tripping</button>
+    </div>
   </div>
 </section>
 

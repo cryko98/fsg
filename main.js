@@ -4,7 +4,7 @@
 const CONFIG = {
   ca: 'COMING SOON',                // contract address
   links: {
-    buy: '#ritual',                 // e.g. https://pump.fun/coin/<CA> or https://jup.ag/swap/SOL-<CA>
+    buy: '#',                       // e.g. https://pump.fun/coin/<CA> or https://jup.ag/swap/SOL-<CA>
     chart: '#',                     // e.g. https://dexscreener.com/solana/<CA>
     x: '#',                         // e.g. https://x.com/<handle>
   },
@@ -179,6 +179,102 @@ function ask() {
 setShare('Wings are just legs that believed in themselves.');
 $('#oracleBtn').addEventListener('click', ask);
 oGoat.addEventListener('click', ask);
+
+/* ---------- mini game: shroom rain ---------- */
+(() => {
+  const arena = $('#arena'), goat = $('#gGoat'), over = $('#gOver'), msg = $('#gMsg');
+  const scoreEl = $('#gScore'), livesEl = $('#gLives'), bestEl = $('#gBest'), startBtn = $('#gStart');
+  const CAPS = ['#ff2e88', '#ffd400', '#7dff3c', '#21e6ff', '#b44bff', '#ff5a1f'];
+  let best = 0;
+  try { best = +localStorage.getItem('fsg-best') || 0; } catch (e) {}
+  bestEl.textContent = best;
+  let running = false, items = [], score = 0, lives = 3, gx = .5, tx = .5, last = 0, spawnT = 0, keyDir = 0;
+
+  const setX = clientX => { const r = arena.getBoundingClientRect(); tx = Math.max(0, Math.min(1, (clientX - r.left) / r.width)); };
+  arena.addEventListener('pointermove', e => setX(e.clientX));
+  arena.addEventListener('pointerdown', e => setX(e.clientX));
+  arena.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') { keyDir = -1; e.preventDefault(); }
+    if (e.key === 'ArrowRight') { keyDir = 1; e.preventDefault(); }
+  });
+  arena.addEventListener('keyup', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') keyDir = 0; });
+
+  function pop(x, y, text, bad) {
+    const p = document.createElement('span');
+    p.className = 'g-pop' + (bad ? ' bad' : ''); p.textContent = text;
+    p.style.left = x + 'px'; p.style.top = y + 'px';
+    arena.appendChild(p); setTimeout(() => p.remove(), 700);
+  }
+  function spawn(W) {
+    const horse = Math.random() < Math.min(.4, .16 + score * .006);
+    const el = document.createElement('span');
+    const s = horse ? 50 : 36 + Math.random() * 22;
+    el.className = 'g-item'; el.style.setProperty('--s', s + 'px');
+    if (horse) el.textContent = '🐴';
+    else {
+      el.style.setProperty('--cap', CAPS[Math.floor(Math.random() * CAPS.length)]);
+      el.innerHTML = '<svg viewBox="0 0 100 120"><use href="#shroom"/></svg>';
+    }
+    arena.appendChild(el);
+    items.push({ el, horse, s, x: Math.random() * (W - s), y: -s, vy: 150 + Math.random() * 90 + score * 4, wob: Math.random() * 6 });
+  }
+  function end() {
+    running = false;
+    items.forEach(i => i.el.remove()); items = [];
+    if (score > best) { best = score; bestEl.textContent = best; try { localStorage.setItem('fsg-best', best); } catch (e) {} }
+    const verdict = score < 5 ? 'Stone cold sober. Embarrassing.' : score < 15 ? 'A mild buzz. The grass looked at you funny.'
+      : score < 30 ? 'Tripping balls. The herd is worried.' : score < 50 ? 'Gravity has left the chat.' : 'You are the Fire Goat.';
+    msg.innerHTML = 'The horses got you.<br><b>' + score + '</b> shrooms eaten. ' + verdict;
+    startBtn.textContent = 'Eat again';
+    over.hidden = false;
+  }
+  function loop(now) {
+    if (!running) return;
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    const W = arena.clientWidth, H = arena.clientHeight, gw = goat.offsetWidth, gh = goat.offsetHeight;
+    if (keyDir) tx = Math.max(0, Math.min(1, tx + keyDir * dt * 1.3));
+    gx += (tx - gx) * Math.min(1, dt * 14);
+    const gLeft = gx * (W - gw), gMid = gLeft + gw / 2;
+    goat.style.transform = 'translate3d(' + gLeft.toFixed(1) + 'px,' + (Math.sin(now / 160) * 5).toFixed(1) + 'px,0) rotate(' + ((tx - gx) * 60).toFixed(1) + 'deg)';
+
+    spawnT -= dt;
+    if (spawnT <= 0) { spawn(W); spawnT = Math.max(.26, .85 - score * .012) * (.7 + Math.random() * .6); }
+
+    const catchY = H - gh * .8;
+    for (let k = items.length - 1; k >= 0; k--) {
+      const it = items[k];
+      it.y += it.vy * dt;
+      const ix = it.x + Math.sin(now / 300 + it.wob) * 14;
+      it.el.style.transform = 'translate3d(' + ix.toFixed(1) + 'px,' + it.y.toFixed(1) + 'px,0) rotate(' + (Math.sin(now / 250 + it.wob) * 18).toFixed(1) + 'deg)';
+      const cx = ix + it.s / 2, cy = it.y + it.s / 2;
+      if (cy > catchY && cy < H - 10 && Math.abs(cx - gMid) < gw * .3) {
+        if (it.horse) {
+          lives--; livesEl.textContent = '♥'.repeat(Math.max(0, lives)) + '♡'.repeat(3 - Math.max(0, lives));
+          pop(cx - 20, catchY - 20, 'NEIGH!', true);
+          arena.classList.remove('hit'); void arena.offsetWidth; arena.classList.add('hit');
+        } else {
+          score++; scoreEl.textContent = score;
+          pop(cx - 10, catchY - 20, '+1');
+          if (score % 10 === 0) spawnGoat(2);
+        }
+        it.el.remove(); items.splice(k, 1);
+        if (lives <= 0) return end();
+      } else if (it.y > H + 10) { it.el.remove(); items.splice(k, 1); }
+    }
+    requestAnimationFrame(loop);
+  }
+  function start() {
+    score = 0; lives = 3; spawnT = .3; gx = tx = .5;
+    scoreEl.textContent = '0'; livesEl.textContent = '♥♥♥';
+    over.hidden = true; running = true; last = performance.now();
+    arena.focus({ preventScroll: true });
+    requestAnimationFrame(loop);
+  }
+  startBtn.addEventListener('click', start);
+  // park the goat in the middle before the first game
+  requestAnimationFrame(() => { goat.style.transform = 'translate3d(' + ((arena.clientWidth - goat.offsetWidth) / 2) + 'px,0,0)'; });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && running) end(); });
+})();
 
 /* ---------- countdown ---------- */
 const target = new Date(CONFIG.fireGoat).getTime();

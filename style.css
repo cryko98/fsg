@@ -363,3 +363,8 @@ a,button,.btn,.shroom,[role=button]{cursor:url("data:image/svg+xml,%3Csvg%20xmln
   background:radial-gradient(circle at 24% 42%,#fff 0 9%,transparent 9.5%),radial-gradient(circle at 74% 34%,#fff 0 8%,transparent 8.5%),
     radial-gradient(circle at 50% 18%,#fff 0 7%,transparent 7.5%),radial-gradient(circle at 88% 70%,#fff 0 5%,transparent 5.5%),var(--cap)}
 .g-item{z-index:2}
+/* obstacle stem starts under the cap so it never pokes out above the dome */
+.g-pipe{background:none}
+.g-pipe::before{z-index:1}
+.g-pipe::after{content:"";position:absolute;left:24%;right:24%;top:calc(var(--w,60px) * .5);bottom:0;
+  background:linear-gradient(90deg,#cdb27c,#fff6e0 30%,#fff6e0 70%,#cdb27c);border-inline:3px solid var(--ink)}

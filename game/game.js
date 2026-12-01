@@ -287,7 +287,7 @@ function buildGoat() {
   for (const sx of [-1, 1]) {
     const eye = new THREE.Group(); eye.position.set(sx * .2, .07, .14); head.add(eye);
     const ball = new THREE.Mesh(new THREE.SphereGeometry(.075, 10, 8), lam(0xf2dc7a, { flatShading: false }, false)); eye.add(ball);
-    const pupil = new THREE.Mesh(new THREE.BoxGeometry(.03, .035, .09), lam(0x111111, {}, false)); pupil.position.x = sx * .062; eye.add(pupil);
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(.04, 10, 8), lam(0x111111, { flatShading: false }, false)); pupil.scale.set(.4, .55, 1.25); pupil.position.x = sx * .052; eye.add(pupil);
     const lid = new THREE.Mesh(new THREE.SphereGeometry(.082, 10, 6, 0, TAU, 0, Math.PI / 2), white); lid.rotation.z = sx * -.25; eye.add(lid);
     P.eyes.push({ pupil, lid, sx });
     const ear = new THREE.Mesh(new THREE.ConeGeometry(.1, .4, 5), white); ear.scale.set(1, 1, .35); ear.position.set(sx * .3, .1, -.08); ear.rotation.z = sx * -(Math.PI / 2 + .25); head.add(ear);
@@ -326,7 +326,7 @@ function buildGoat() {
   shape.lineTo(0, -.45); shape.closePath();
   const wg = new THREE.ShapeGeometry(shape, 6); wg.rotateX(Math.PI / 2);
   const wg2 = wg.clone(); wg2.scale(.72, 1, .7); wg2.translate(0, .03, .08);
-  const wm = lam(0xfbfbfb, { side: THREE.DoubleSide, flatShading: false }, false), wm2 = lam(0xd9dbe2, { side: THREE.DoubleSide, flatShading: false }, false);
+  const wm = lam(0xfbfbfb, { side: THREE.DoubleSide, flatShading: false, emissive: 0x8a8a8a }, false), wm2 = lam(0xd9dbe2, { side: THREE.DoubleSide, flatShading: false, emissive: 0x6c6e75 }, false);
   P.wings = [];
   for (const sx of [1, -1]) {
     const piv = new THREE.Group(); piv.position.set(sx * .2, 1.4, .18); model.add(piv);
@@ -637,7 +637,7 @@ function update(dt) {
   P.ears.forEach((e, i) => { e.rotation.x = Math.sin(time * 2 + i) * .15 + (air ? -.4 : 0); });
   S.tongue = lerp(S.tongue, S.level >= 1 ? 1 : 0, 1 - Math.exp(-dt * 2));
   P.tongue.scale.setScalar(Math.max(.001, S.tongue)); P.tongue.rotation.x = .25 + Math.sin(S.walk * 2) * .2 - clamp(S.speed * .03, -.2, .6); P.tongue.rotation.z = Math.sin(time * 3.1) * .25;
-  for (const e of P.eyes) { e.lid.rotation.x = -.15 - S.level * .12 - (S.level >= 3 ? .9 : 0); e.pupil.scale.set(1, 1 + S.level * .5, 1 + S.level * .12); }
+  for (const e of P.eyes) { e.lid.rotation.x = -.15 - S.level * .12 - (S.level >= 3 ? .9 : 0); e.pupil.scale.set(.4 + S.level * .04, .55 + S.level * .22, 1.25 + S.level * .05); }
   S.wingGrow = lerp(S.wingGrow, S.wings ? 1 : 0, 1 - Math.exp(-dt * 1.6));
   const flapSpeed = holdJump && air ? 17 : air ? 4 : 2, flapAmp = holdJump && air ? .75 : air ? .16 : .08;
   const fa = Math.sin(time * flapSpeed) * flapAmp + (air ? .12 : .75);
@@ -747,7 +747,9 @@ function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.asp
 addEventListener('resize', resize); resize();
 camera.position.set(0, state.y + 3.5, -8); camera.lookAt(0, state.y + 1.2, 0);
 
+const CAPTURE = new URLSearchParams(location.search).has('capture'); // frame-by-frame mode used to record footage
 function frame(now) {
+  if (CAPTURE) return;
   const dt = Math.min(.05, (now - tPrev) / 1000); tPrev = now;
   if (state.running) { time += dt; U.uTime.value = time; update(dt); }
   else { // slow orbit behind the start screen
@@ -769,3 +771,11 @@ document.addEventListener('visibilitychange', () => { if (AU.ctx) document.hidde
 
 /* little cheat for the curious: FSG.eat(10) in the console */
 window.FSG = { eat: n => eat(n || 1), state };
+if (CAPTURE) {
+  document.body.classList.add('capture'); $('#start').hidden = true; state.running = true;
+  Object.assign(window.FSG, {
+    keys, inp, once, U, groundH, world: { horses, shrooms, giants, mother, goat, camera, scene, clouds, trees },
+    sim(dt) { time += dt; U.uTime.value = time; update(dt); },
+    step(dt, cam) { time += dt; U.uTime.value = time; update(dt); if (cam) cam(camera, state, time); sky.position.copy(camera.position); renderer.render(scene, camera); },
+  });
+}
